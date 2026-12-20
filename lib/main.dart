@@ -1,10 +1,14 @@
 import 'package:ai_tour_guide/utils/app_route.dart';
+import 'package:ai_tour_guide/utils/app_language.dart';
 import 'package:ai_tour_guide/view/create_account.dart';
 import 'package:ai_tour_guide/view/home_screen.dart';
-import 'package:ai_tour_guide/utils/app_language.dart';
 import 'package:ai_tour_guide/view/artifact_details_screen.dart';
 import 'package:ai_tour_guide/view/artifact_data.dart';
 import 'package:ai_tour_guide/view/artifact_list_screen.dart';
+import 'package:ai_tour_guide/view/artifact_location_screen.dart';
+import 'package:ai_tour_guide/view/ask_bast_screen.dart';
+import 'package:ai_tour_guide/view/related_artifacts_screen.dart';
+import 'package:ai_tour_guide/view/ai_reconstruction_screen.dart';
 import 'package:ai_tour_guide/view/login_screen.dart';
 import 'package:ai_tour_guide/view/scan_error_screen.dart';
 import 'package:ai_tour_guide/view/scan_screen.dart';
@@ -58,6 +62,7 @@ void main() async {
   );
 }
 
+
 class MyApp extends StatelessWidget {
   final ThemeData currentTheme;
 
@@ -68,70 +73,173 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, child) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
 
-        final selectedTheme = themeProvider.themeMode;
+          // Smooth scrolling
+          scrollBehavior: const _SmoothScrollBehavior(),
 
-        return ValueListenableBuilder<Locale>(
-          valueListenable: appLocale,
-          builder: (context, locale, _) {
+          // Preserve your Light and Dark themes
+          theme: currentTheme.copyWith(
+            canvasColor: currentTheme.brightness == Brightness.dark
+                ? const Color(0xff111110)
+                : currentTheme.scaffoldBackgroundColor,
 
-            return MaterialApp(
-              debugShowCheckedModeBanner: false,
+            textSelectionTheme: const TextSelectionThemeData(
+              cursorColor: Color(0xffc49b50),
+              selectionColor: Color(0x66c49b50),
+              selectionHandleColor: Color(0xffc49b50),
+            ),
 
-              locale: locale,
-              localizationsDelegates:
+            // Smooth page transitions
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android:
+                    _SoftFadePageTransitionsBuilder(),
+                TargetPlatform.iOS:
+                    _SoftFadePageTransitionsBuilder(),
+                TargetPlatform.macOS:
+                    _SoftFadePageTransitionsBuilder(),
+                TargetPlatform.windows:
+                    _SoftFadePageTransitionsBuilder(),
+                TargetPlatform.linux:
+                    _SoftFadePageTransitionsBuilder(),
+                TargetPlatform.fuchsia:
+                    _SoftFadePageTransitionsBuilder(),
+              },
+            ),
+          ),
+
+          // Localization
+          locale: locale,
+          localizationsDelegates:
               AppLocalizations.localizationsDelegates,
-              supportedLocales:
+          supportedLocales:
               AppLocalizations.supportedLocales,
 
-              theme: currentTheme,
-              builder: (context, child) {
-                return animated.ThemeSwitchingArea(
-                  child: child ?? const SizedBox.shrink(),
-                );
-              },
-
-              initialRoute: AppRoute.welcomeScreen,
-
-              routes: {
-                AppRoute.loginScreen: (context) => LoginScreen(),
-                AppRoute.welcomeScreen: (context) => WelcomeScreen(),
-                AppRoute.createAccount: (context) => CreateAccount(),
-                AppRoute.homeScreen: (context) => HomeScreen(),
-
-                AppRoute.artifactsScreen: (context) =>
-                    ArtifactListScreen(
-                      museumId: _routeId(context) ?? mockMuseumId,
-                    ),
-
-                AppRoute.scanScreen: (context) =>
-                    ScanScreen(
-                      museumId: _routeId(context) ?? mockMuseumId,
-                    ),
-
-                AppRoute.scanErrorScreen: (context) =>
-                    ScanErrorScreen(
-                      museumId: _routeId(context) ?? mockMuseumId,
-                    ),
-
-                AppRoute.artifactDetailsScreen: (context) =>
-                    ArtifactDetailsScreen(
-                      artifact: artifactForId(
-                        ModalRoute.of(context)?.settings.arguments,
-                      ),
-                    ),
-              },
+          // Animated theme switching
+          builder: (context, child) {
+            return animated.ThemeSwitchingArea(
+              child: child ?? const SizedBox.shrink(),
             );
+          },
+
+          initialRoute: AppRoute.welcomeScreen,
+
+          // All application routes
+          routes: {
+            AppRoute.loginScreen: (context) => LoginScreen(),
+
+            AppRoute.welcomeScreen: (context) => WelcomeScreen(),
+
+            AppRoute.createAccount: (context) => CreateAccount(),
+
+            AppRoute.homeScreen: (context) => HomeScreen(),
+
+            AppRoute.artifactsScreen: (context) =>
+                ArtifactListScreen(
+                  museumId: _routeId(context) ?? mockMuseumId,
+                ),
+
+            AppRoute.scanScreen: (context) =>
+                ScanScreen(
+                  museumId: _routeId(context) ?? mockMuseumId,
+                ),
+
+            AppRoute.scanErrorScreen: (context) =>
+                ScanErrorScreen(
+                  museumId: _routeId(context) ?? mockMuseumId,
+                ),
+
+            AppRoute.artifactDetailsScreen: (context) =>
+                ArtifactDetailsScreen(
+                  artifact: artifactForId(
+                    ModalRoute.of(context)?.settings.arguments,
+                  ),
+                ),
+
+            AppRoute.relatedArtifactsScreen: (context) =>
+                RelatedArtifactsScreen(
+                  artifact: artifactForId(
+                    ModalRoute.of(context)?.settings.arguments,
+                  ),
+                ),
+
+            AppRoute.artifactLocationScreen: (context) =>
+                ArtifactLocationScreen(
+                  artifact: artifactForId(
+                    ModalRoute.of(context)?.settings.arguments,
+                  ),
+                ),
+
+            AppRoute.askBastScreen: (context) =>
+                AskBastScreen(
+                  artifact: artifactForId(
+                    ModalRoute.of(context)?.settings.arguments,
+                  ),
+                ),
+
+            AppRoute.aiReconstructionScreen: (context) =>
+                AiReconstructionScreen(
+                  artifact: artifactForId(
+                    ModalRoute.of(context)?.settings.arguments,
+                  ),
+                ),
           },
         );
       },
     );
   }
-
 }
 
+// Smooth page transitions
+class _SoftFadePageTransitionsBuilder
+    extends PageTransitionsBuilder {
+  const _SoftFadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curvedAnimation = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeInOutCubic,
+    );
+
+    final slideAnimation = Tween<Offset>(
+      begin: const Offset(0.012, 0),
+      end: Offset.zero,
+    ).animate(curvedAnimation);
+
+    return FadeTransition(
+      opacity: curvedAnimation,
+      child: SlideTransition(
+        position: slideAnimation,
+        child: child,
+      ),
+    );
+  }
+}
+
+// Smooth scrolling
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      );
+}
+
+// Route argument helper
 String? _routeId(BuildContext context) {
   final argument = ModalRoute.of(context)?.settings.arguments;
   return argument is String ? argument : null;
