@@ -3,7 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: ['email', 'profile'],
+    scopes: ['email', 'profile_tab'],
     serverClientId:
     '829454792723-703bh5b28lknikn2l1a948rts1g58sam.apps.googleusercontent.com',
   );

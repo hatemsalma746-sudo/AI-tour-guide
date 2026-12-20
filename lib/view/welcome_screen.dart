@@ -1,3 +1,4 @@
+import 'package:ai_tour_guide/utils/app_colors.dart';
 import 'package:ai_tour_guide/utils/app_images.dart';
 import 'package:ai_tour_guide/utils/app_route.dart';
 import 'package:ai_tour_guide/utils/screen_utils.dart';
@@ -10,11 +11,13 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height =context.height;
     var width =context.width;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body:Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(AppImages.welcomeScreen,fit: BoxFit.cover,),
+          Image.asset(Theme.of(context).brightness==Brightness.dark?
+          AppImages.welcomeScreen:AppImages.lightWelcomePhoto,fit: BoxFit.cover,),
           Container(color: Colors.black.withValues(alpha: 0.25)),
           SafeArea(child: Stack(
             children: [
@@ -64,8 +67,8 @@ class WelcomeScreen extends StatelessWidget {
                         Navigator.pushReplacementNamed(context, AppRoute.homeScreen);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFFA09581),
-                        foregroundColor: Colors.black,
+                        backgroundColor: isDark?AppColors.darkSecondaryText:AppColors.lightText,
+                        foregroundColor: isDark?AppColors.darkBackground:AppColors.lightBackground,
                         shape: StadiumBorder(),
                         elevation: 0,
                       ),
@@ -86,10 +89,11 @@ class WelcomeScreen extends StatelessWidget {
                           Navigator.pushNamed(context, AppRoute.loginScreen);
                         },style:OutlinedButton.styleFrom(
                           foregroundColor: Colors.black,
-                          side: BorderSide(color: Color(0xFFBA8E63)),
+                          side: BorderSide(color:isDark?AppColors.darkBorder:AppColors.white),
                           shape: StadiumBorder()
                         ),child:Text("Log in/Sign up",style: TextStyle(
-                          color:Color(0xFFBA8E63),fontSize:17,fontWeight: FontWeight.w700
+                          color:isDark?AppColors.darkBorder:AppColors.white,
+                            fontSize:17,fontWeight: FontWeight.w700
                         ),) )
                       ),
                       ]),

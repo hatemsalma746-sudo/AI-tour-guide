@@ -10,64 +10,126 @@ import 'package:ai_tour_guide/view/scan_error_screen.dart';
 import 'package:ai_tour_guide/view/scan_screen.dart';
 import 'package:ai_tour_guide/view/welcome_screen.dart';
 import 'package:flutter/material.dart';
-
+import 'package:ai_tour_guide/providers/Theme_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ai_tour_guide/utils/app_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:animated_theme_switcher/animated_theme_switcher.dart'
+as animated;
 import 'l10n/app_localizations.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Read saved theme
+  final prefs = await SharedPreferences.getInstance();
+
+  final savedTheme = prefs.getString('themeMode');
+
+  final initialTheme = savedTheme == 'dark'
+      ? ThemeMode.dark
+      : savedTheme == 'light'
+      ? ThemeMode.light
+      : ThemeMode.system;
+  final systemBrightness =
+      WidgetsBinding.instance.platformDispatcher.platformBrightness;
+
+  final ThemeData initialThemeData;
+
+  if (initialTheme == ThemeMode.system) {
+    initialThemeData = systemBrightness == Brightness.dark
+        ? AppTheme.darkTheme
+        : AppTheme.lightTheme;
+  } else {
+    initialThemeData = initialTheme == ThemeMode.dark
+        ? AppTheme.darkTheme
+        : AppTheme.lightTheme;
+  }
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(initialTheme),
+      child: animated.ThemeProvider(
+        initTheme: initialThemeData,
+        builder: (context, themeData) {
+          return MyApp(currentTheme: themeData);
+        },
+      ),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final ThemeData currentTheme;
+
+  const MyApp({
+    super.key,
+    required this.currentTheme,
+  });
 
   @override
   Widget build(BuildContext context) {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
 
-return ValueListenableBuilder<Locale>(
-  valueListenable: appLocale,
-  builder: (context, locale, _) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    initialRoute: AppRoute.welcomeScreen,
-    routes: {
-      // Login & Authentication
-      AppRoute.loginScreen: (context) => LoginScreen(),
-      AppRoute.welcomeScreen: (context) => WelcomeScreen(),
-      AppRoute.createAccount: (context) => CreateAccount(),
+        final selectedTheme = themeProvider.themeMode;
 
-      // Home
-      AppRoute.homeScreen: (context) => HomeScreen(),
+        return ValueListenableBuilder<Locale>(
+          valueListenable: appLocale,
+          builder: (context, locale, _) {
 
-      // Artifacts
-      AppRoute.artifactsScreen: (context) =>
-          ArtifactListScreen(
-            museumId: _routeId(context) ?? mockMuseumId,
-          ),
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
 
-      AppRoute.scanScreen: (context) =>
-          ScanScreen(
-            museumId: _routeId(context) ?? mockMuseumId,
-          ),
+              locale: locale,
+              localizationsDelegates:
+              AppLocalizations.localizationsDelegates,
+              supportedLocales:
+              AppLocalizations.supportedLocales,
 
-      AppRoute.scanErrorScreen: (context) =>
-          ScanErrorScreen(
-            museumId: _routeId(context) ?? mockMuseumId,
-          ),
+              theme: currentTheme,
+              builder: (context, child) {
+                return animated.ThemeSwitchingArea(
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
 
-      AppRoute.artifactDetailsScreen: (context) =>
-          ArtifactDetailsScreen(
-            artifact: artifactForId(
-              ModalRoute.of(context)?.settings.arguments,
-            ),
-          ),
-    },
-  ),
-);
+              initialRoute: AppRoute.welcomeScreen,
 
+              routes: {
+                AppRoute.loginScreen: (context) => LoginScreen(),
+                AppRoute.welcomeScreen: (context) => WelcomeScreen(),
+                AppRoute.createAccount: (context) => CreateAccount(),
+                AppRoute.homeScreen: (context) => HomeScreen(),
+
+                AppRoute.artifactsScreen: (context) =>
+                    ArtifactListScreen(
+                      museumId: _routeId(context) ?? mockMuseumId,
+                    ),
+
+                AppRoute.scanScreen: (context) =>
+                    ScanScreen(
+                      museumId: _routeId(context) ?? mockMuseumId,
+                    ),
+
+                AppRoute.scanErrorScreen: (context) =>
+                    ScanErrorScreen(
+                      museumId: _routeId(context) ?? mockMuseumId,
+                    ),
+
+                AppRoute.artifactDetailsScreen: (context) =>
+                    ArtifactDetailsScreen(
+                      artifact: artifactForId(
+                        ModalRoute.of(context)?.settings.arguments,
+                      ),
+                    ),
+              },
+            );
+          },
+        );
+      },
     );
   }
+
 }
 
 String? _routeId(BuildContext context) {
